@@ -1,0 +1,77 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Unit {
+  id           Int           @id @default(autoincrement())
+  name         String        @db.VarChar(120)
+  ruangan_unit RuanganUnit[]
+  rapat        Rapat[]
+
+  @@unique([name])
+}
+
+model Ruang {
+  id           Int           @id @default(autoincrement())
+  name         String        @db.VarChar(120)
+  kapasitas    Int
+  ruangan_unit RuanganUnit[]
+  rapat        Rapat[]
+
+  @@unique([name])
+}
+
+model RuanganUnit {
+  id        Int   @id @default(autoincrement())
+  unitId    Int
+  ruanganId Int
+  unit      Unit  @relation(fields: [unitId], references: [id])
+  ruangan   Ruang @relation(fields: [ruanganId], references: [id])
+
+  @@unique([unitId, ruanganId])
+}
+
+model Konsumsi {
+  id             Int             @id @default(autoincrement())
+  name           String          @db.VarChar(120)
+  rapat_konsumsi RapatKonsumsi[]
+
+  @@unique([name])
+}
+
+model Rapat {
+  id                Int      @id @default(autoincrement())
+  unitId            Int
+  ruanganId         Int
+  kapasitas_ruangan Int
+  tgl_rapat         DateTime
+  waktu_mulai       String   @db.VarChar(8) // "HH:mm"
+  waktu_selesai     String   @db.VarChar(8) // "HH:mm"
+  jumlah_peserta    Int
+  nominal_konsumsi  Int
+  startAt           DateTime
+  endAt             DateTime
+
+  unit     Unit            @relation(fields: [unitId], references: [id])
+  ruangan  Ruang           @relation(fields: [ruanganId], references: [id])
+  konsumsi RapatKonsumsi[]
+
+  @@index([ruanganId, startAt, endAt])
+}
+
+model RapatKonsumsi {
+  id         Int      @id @default(autoincrement())
+  rapatId    Int
+  konsumsiId Int
+  rapat      Rapat    @relation(fields: [rapatId], references: [id])
+  konsumsi   Konsumsi @relation(fields: [konsumsiId], references: [id])
+
+  @@unique([rapatId, konsumsiId])
+}
