@@ -40,7 +40,9 @@ export const pivotLinkSchema = z.object({
 });
 
 export const listRuangByUnitSchema = z.object({
-  params: z.object({ unitId: z.string().regex(/^\d+$/) }),
+  params: z.object({ 
+    unitId: z.string().regex(/^\d+$/) 
+  }),
   query: z.object({
     q: z.string().optional(),                                   // keyword name
     page: z.coerce.number().int().positive().default(1).optional(),

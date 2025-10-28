@@ -1,13 +1,18 @@
 export const validate = (schema) => (req, res, next) => {
   try {
-    const parsed = schema.parse({
-      body: req.body,
+    // console.log("Validating:", {
+    //   params: req.params,
+    //   query: req.query,
+    //   body: req.body,
+    // });
+    schema.parse({
       params: req.params,
-      query: req.query
+      query: req.query,
+      body: req.body,
     });
-    Object.assign(req, parsed);
     next();
-  } catch (e) {
-    res.status(422).json({ error: e.errors });
+  } catch (err) {
+    console.error("Zod validation error:", err.errors);
+    return res.status(422).json({ errors: err.errors });
   }
 };
